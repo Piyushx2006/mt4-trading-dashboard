@@ -154,8 +154,12 @@ export function useDashboardData() {
         setBundle(data);
       }
     } catch {
-      if (isRemoteHosted() && !getBackendBaseUrl()) {
-        setNeedsRemoteSetup(true);
+      if (isRemoteHosted()) {
+        if (!getBackendBaseUrl()) {
+          setNeedsRemoteSetup(true);
+        } else {
+          setAuthError('Cannot reach backend server. Ensure MT4, backend, and your HTTPS tunnel are running (or click "Change server URL").');
+        }
       }
     } finally {
       setLoading(false);
