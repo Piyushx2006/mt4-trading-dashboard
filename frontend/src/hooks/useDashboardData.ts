@@ -121,8 +121,8 @@ export function useDashboardData() {
   const [analytics, setAnalytics] = useState<DetailedAnalytics | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [authRequired, setAuthRequired] = useState(false);
-  const [needsRemoteSetup, setNeedsRemoteSetup] = useState(false);
+  const [authRequired, setAuthRequired] = useState(() => isRemoteHosted() && !getDashboardAccessKey());
+  const [needsRemoteSetup, setNeedsRemoteSetup] = useState(() => isRemoteHosted() && !getBackendBaseUrl());
   const [authError, setAuthError] = useState<string | null>(null);
   const [reconnectNonce, setReconnectNonce] = useState(0);
   const seenNotifIds = useRef<Set<number>>(new Set());
@@ -131,6 +131,11 @@ export function useDashboardData() {
   const fetchState = useCallback(async () => {
     if (isRemoteHosted() && !getBackendBaseUrl()) {
       setNeedsRemoteSetup(true);
+      setLoading(false);
+      return;
+    }
+    if (isRemoteHosted() && !getDashboardAccessKey()) {
+      setAuthRequired(true);
       setLoading(false);
       return;
     }
@@ -158,7 +163,7 @@ export function useDashboardData() {
   }, []);
 
   const fetchAnalytics = useCallback(async () => {
-    if (isRemoteHosted() && !getBackendBaseUrl()) return;
+    if (isRemoteHosted() && (!getBackendBaseUrl() || !getDashboardAccessKey())) return;
     try {
       const res = await apiFetch('/api/v1/analytics');
       if (res.ok) {
@@ -197,7 +202,7 @@ export function useDashboardData() {
   }, [bundle.notifications, bundle.settings.notify_browser]);
 
   useEffect(() => {
-    if (isRemoteHosted() && !getBackendBaseUrl()) return;
+    if (isRemoteHosted() && (!getBackendBaseUrl() || !getDashboardAccessKey())) return;
 
     let ws: WebSocket | null = null;
     let reconnectTimer: number | null = null;
