@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DashboardBundle, DetailedAnalytics } from '../types';
-import { apiFetch, buildWsUrl, getBackendBaseUrl, isRemoteHosted } from '../utils/api';
+import { apiFetch, buildWsUrl, getBackendBaseUrl, getDashboardAccessKey, isRemoteHosted } from '../utils/api';
 
 const EMPTY_BUNDLE: DashboardBundle = {
   connected: false,
@@ -139,7 +139,7 @@ export function useDashboardData() {
       const res = await apiFetch('/api/v1/dashboard/state');
       if (res.status === 401) {
         setAuthRequired(true);
-        setAuthError('Access key required or invalid.');
+        setAuthError(getDashboardAccessKey() ? 'Invalid Dashboard Access Key.' : null);
         return;
       }
       if (res.ok) {
@@ -238,7 +238,7 @@ export function useDashboardData() {
         if (pingTimer) window.clearInterval(pingTimer);
         if (ev.code === 4401) {
           setAuthRequired(true);
-          setAuthError('Invalid or missing Dashboard Access Key.');
+          setAuthError(getDashboardAccessKey() ? 'Invalid Dashboard Access Key.' : null);
           return;
         }
         if (!closed) {

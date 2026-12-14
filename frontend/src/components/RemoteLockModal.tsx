@@ -15,15 +15,17 @@ export const RemoteLockModal: React.FC<RemoteLockModalProps> = ({
   errorMsg,
   onUnlock,
 }) => {
-  const [backendUrl, setBackendUrl] = useState(getBackendBaseUrl());
+  const configuredBase = getBackendBaseUrl();
+  const [backendUrl, setBackendUrl] = useState(configuredBase);
   const [accessKey, setAccessKey] = useState(getDashboardAccessKey());
+  const [showServerField, setShowServerField] = useState(!configuredBase && isRemoteHosted());
   const remote = isRemoteHosted();
 
   if (!authRequired && !needsRemoteSetup) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setRemoteConnection(backendUrl, accessKey);
+    setRemoteConnection(backendUrl || configuredBase, accessKey);
     onUnlock();
   };
 
@@ -37,9 +39,7 @@ export const RemoteLockModal: React.FC<RemoteLockModalProps> = ({
           <div>
             <h2 className="text-base font-bold text-white">Private MT4 Terminal Access</h2>
             <p className="text-xs text-slate-400">
-              {authRequired
-                ? 'Enter your Dashboard Access Key to decrypt live MT4 telemetry.'
-                : 'Connect this dashboard to your private HTTPS backend tunnel.'}
+              Enter your Dashboard Access Key to unlock live MT4 telemetry.
             </p>
           </div>
         </div>
@@ -51,16 +51,18 @@ export const RemoteLockModal: React.FC<RemoteLockModalProps> = ({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          {remote && (
+          {remote && showServerField && (
             <label className="block space-y-1.5">
               <span className="flex items-center gap-1.5 text-slate-300 font-medium">
                 <Server className="w-3.5 h-3.5 text-sky-400" />
                 <span>Private HTTPS Backend URL</span>
               </span>
               <input
+                id="backend-url"
+                name="backend_url"
                 type="url"
                 required
-                placeholder="https://your-tunnel.trycloudflare.com"
+                placeholder="https://your-tunnel.lhr.life"
                 value={backendUrl}
                 onChange={(e) => setBackendUrl(e.target.value)}
                 className="w-full bg-[#090d14] border border-white/[0.1] rounded-lg px-3 py-2.5 text-white font-mono-num focus:outline-none focus:border-emerald-500/50"
@@ -74,9 +76,13 @@ export const RemoteLockModal: React.FC<RemoteLockModalProps> = ({
               <span>Dashboard Access Key</span>
             </span>
             <input
+              id="dashboard-access-key"
+              name="dashboard_access_key"
               type="password"
-              required={authRequired}
-              placeholder="Enter MT4_DASH_API_KEY"
+              autoComplete="current-password"
+              required
+              autoFocus
+              placeholder="Enter Dashboard Access Key"
               value={accessKey}
               onChange={(e) => setAccessKey(e.target.value)}
               className="w-full bg-[#090d14] border border-white/[0.1] rounded-lg px-3 py-2.5 text-white font-mono-num focus:outline-none focus:border-emerald-500/50"
@@ -92,9 +98,18 @@ export const RemoteLockModal: React.FC<RemoteLockModalProps> = ({
           </button>
         </form>
 
-        <p className="text-[11px] text-slate-500 leading-relaxed">
-          Credentials stay only in this browser tab&apos;s <code className="text-slate-400">sessionStorage</code>. No MT4 broker passwords are ever requested or transmitted.
-        </p>
+        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>Stored in this browser tab&apos;s session only.</span>
+          {remote && configuredBase && (
+            <button
+              type="button"
+              onClick={() => setShowServerField((s) => !s)}
+              className="text-sky-400 hover:text-sky-300 underline-offset-2 hover:underline shrink-0"
+            >
+              {showServerField ? 'Hide server URL' : 'Change server URL'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
