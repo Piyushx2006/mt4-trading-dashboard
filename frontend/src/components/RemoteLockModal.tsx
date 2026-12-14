@@ -25,7 +25,8 @@ export const RemoteLockModal: React.FC<RemoteLockModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setRemoteConnection(backendUrl || configuredBase, accessKey);
+    const customUrl = showServerField ? backendUrl.trim() : '';
+    setRemoteConnection(customUrl, accessKey);
     onUnlock();
   };
 

@@ -76,6 +76,9 @@ def _sample_snapshot(
 
 @pytest.fixture(autouse=True)
 def setup_clean_db():
+    prev_key = settings.dashboard_api_key
+    settings.dashboard_api_key = ""
+
     async def _reset():
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.drop_all)
@@ -83,6 +86,7 @@ def setup_clean_db():
 
     asyncio.run(_reset())
     yield
+    settings.dashboard_api_key = prev_key
 
 
 def test_auth_required_for_bridge_ingest():

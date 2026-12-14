@@ -487,14 +487,14 @@ async def build_dashboard_bundle(db: AsyncSession) -> Dict[str, Any]:
 
     stats = compute_trade_stats(closed_trades, starting_capital if starting_capital > 0 else 0.0)
 
-    # Historical equity/balance/drawdown snapshots
+    # Historical equity/balance/drawdown snapshots (most recent 250 for fast live/mobile sync)
     snap_res = await db.execute(
         select(EquitySnapshot)
         .where(EquitySnapshot.account_key == account.account_key)
-        .order_by(EquitySnapshot.timestamp.asc())
-        .limit(1500)
+        .order_by(EquitySnapshot.timestamp.desc())
+        .limit(250)
     )
-    snapshots = list(snap_res.scalars().all())
+    snapshots = list(reversed(snap_res.scalars().all()))
     equity_curve = [
         {
             "timestamp": s.timestamp,
@@ -506,12 +506,12 @@ async def build_dashboard_bundle(db: AsyncSession) -> Dict[str, Any]:
         for s in snapshots
     ]
 
-    # Activity feed (last 100)
+    # Activity feed (last 30 for fast live/mobile sync)
     ev_res = await db.execute(
         select(ActivityEvent)
         .where(ActivityEvent.account_key == account.account_key)
         .order_by(desc(ActivityEvent.timestamp), desc(ActivityEvent.id))
-        .limit(100)
+        .limit(30)
     )
     events = list(ev_res.scalars().all())
     activity_feed = [
