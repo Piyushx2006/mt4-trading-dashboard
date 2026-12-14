@@ -1,0 +1,23 @@
+# Python & Environments
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+.env
+backend/.env
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Proprietary EA binaries & user preset files (never commit)
+*.ex4
+*.set
+mt4_bridge/*.log
+*.tmp
+*.log
